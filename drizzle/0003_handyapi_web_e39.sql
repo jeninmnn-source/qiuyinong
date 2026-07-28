@@ -1,0 +1,30 @@
+INSERT OR IGNORE INTO research_runs(id,card_profile_id,trigger_type,requested_bins,status,started_at,completed_at,provider_count,failure_count,change_summary) VALUES('demo-handy-run-23501901','demo-e39','handyapi_web_lookup','["23501901"]','completed','2026-07-27T04:30:34.861Z','2026-07-27T04:30:34.861Z',1,0,'["payment_network: 未知 → MASTERCARD (likely)","card_type: 未知 → CREDIT (likely)","product_name: 未知 → MASTERCARD B2B PRODUCT 1 (likely)","issuer_name: 未知 → Sunrate Partners UK Limited (likely)","issuer_country: 未知 → United Kingdom (likely)"]');
+--> statement-breakpoint
+INSERT OR IGNORE INTO bin_research_results(id,card_profile_id,queried_bin,query_length,payment_network,issuer_name,issuer_country,issuer_country_code,card_type,funding_type,product_name,commercial_or_consumer,prepaid_status,virtual_card_status,reloadable_status,issuer_website,source_name,source_url,source_type,source_grade,retrieved_at,raw_response,confidence_score,verification_status) VALUES('demo-handy-result-23501901','demo-e39','23501901',8,'MASTERCARD','Sunrate Partners UK Limited','United Kingdom',NULL,'CREDIT',NULL,'MASTERCARD B2B PRODUCT 1',NULL,NULL,NULL,NULL,NULL,'HandyAPI BIN List','https://www.handyapi.com/bin-list','interactive_webpage','C','2026-07-27T04:30:34.861Z','{"Scheme":"MASTERCARD","Type":"CREDIT","Tier":"MASTERCARD B2B PRODUCT 1","Issuer/Bank":"Sunrate Partners UK Limited","Country":"United Kingdom","Country Code":null,"Luhn":true}',65,'likely');
+--> statement-breakpoint
+INSERT OR REPLACE INTO card_field_values(id,card_profile_id,field_name,final_value,confidence_score,verification_status,source_count,research_run_id,updated_at) VALUES
+('demo-e39:payment_network','demo-e39','payment_network','MASTERCARD',65,'likely',1,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:card_type','demo-e39','card_type','CREDIT',65,'likely',1,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:product_name','demo-e39','product_name','MASTERCARD B2B PRODUCT 1',65,'likely',1,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:issuer_name','demo-e39','issuer_name','Sunrate Partners UK Limited',65,'likely',1,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:issuer_country','demo-e39','issuer_country','United Kingdom',65,'likely',1,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:issuer_country_code','demo-e39','issuer_country_code','未提供',0,'unknown',0,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:funding_type','demo-e39','funding_type','未提供',0,'unknown',0,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:commercial_or_consumer','demo-e39','commercial_or_consumer','未提供',0,'unknown',0,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:prepaid_status','demo-e39','prepaid_status','未提供',0,'unknown',0,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:virtual_card_status','demo-e39','virtual_card_status','未提供',0,'unknown',0,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:issuing_program','demo-e39','issuing_program','未提供',0,'unknown',0,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z'),
+('demo-e39:issuer_website','demo-e39','issuer_website','未提供',0,'unknown',0,'demo-handy-run-23501901','2026-07-27T04:30:34.861Z');
+--> statement-breakpoint
+INSERT OR IGNORE INTO card_field_evidence(id,card_profile_id,research_run_id,field_name,field_value,source_name,source_url,source_type,source_grade,queried_bin,query_length,retrieved_at,raw_summary,confidence_score) VALUES
+('demo-handy-ev-network','demo-e39','demo-handy-run-23501901','payment_network','MASTERCARD','HandyAPI BIN List','https://www.handyapi.com/bin-list','interactive_webpage','C','23501901',8,'2026-07-27T04:30:34.861Z','Scheme: MASTERCARD',65),
+('demo-handy-ev-type','demo-e39','demo-handy-run-23501901','card_type','CREDIT','HandyAPI BIN List','https://www.handyapi.com/bin-list','interactive_webpage','C','23501901',8,'2026-07-27T04:30:34.861Z','Type: CREDIT',65),
+('demo-handy-ev-tier','demo-e39','demo-handy-run-23501901','product_name','MASTERCARD B2B PRODUCT 1','HandyAPI BIN List','https://www.handyapi.com/bin-list','interactive_webpage','C','23501901',8,'2026-07-27T04:30:34.861Z','Tier: MASTERCARD B2B PRODUCT 1',65),
+('demo-handy-ev-issuer','demo-e39','demo-handy-run-23501901','issuer_name','Sunrate Partners UK Limited','HandyAPI BIN List','https://www.handyapi.com/bin-list','interactive_webpage','C','23501901',8,'2026-07-27T04:30:34.861Z','Issuer/Bank: Sunrate Partners UK Limited',65),
+('demo-handy-ev-country','demo-e39','demo-handy-run-23501901','issuer_country','United Kingdom','HandyAPI BIN List','https://www.handyapi.com/bin-list','interactive_webpage','C','23501901',8,'2026-07-27T04:30:34.861Z','Country: United Kingdom',65);
+--> statement-breakpoint
+INSERT OR IGNORE INTO external_evidence(id,card_profile_id,internal_knowledge_id,claim,evidence_direction,source_name,source_url,source_type,source_grade,source_title,evidence_summary,retrieved_at,published_at,confidence_score,verification_status) VALUES('demo-handy-luhn','demo-e39',NULL,'HandyAPI 页面显示 Luhn: true','related_but_inconclusive','HandyAPI BIN List','https://www.handyapi.com/bin-list','interactive_webpage','C','Luhn','网页查询结果明确显示 true；这不是完整卡号校验或支付可用性结论。','2026-07-27T04:30:34.861Z',NULL,65,'likely');
+--> statement-breakpoint
+INSERT OR IGNORE INTO change_history(id,entity_type,entity_id,action,previous_value,new_value,changed_by,change_reason,created_at) VALUES('demo-handy-history-23501901','CardProfile','demo-e39','handyapi_web_lookup',NULL,'{"source":"HandyAPI BIN List","url":"https://www.handyapi.com/bin-list","bin":"23501901","status":"查询成功"}','codex-web-research','直接操作 HandyAPI 网页查询并填入演示档案','2026-07-27T04:30:34.861Z');
+--> statement-breakpoint
+UPDATE card_profiles SET updated_at='2026-07-27T04:30:34.861Z',status='active' WHERE id='demo-e39';

@@ -1,0 +1,10 @@
+export { assertNoSensitivePaymentData, parseCardInput, sanitizeExternalPayload } from "../core/input.ts";
+export { resolveFields } from "../core/confidence.ts";
+export { bilingualBoolean, bilingualValue } from "../core/translation.ts";
+export { HANDY_WEB_SOURCE, normalizeHandyWebCapture } from "../core/providers.ts";
+export type * from "../core/types.ts";
+import type { EvidenceInput } from "./legacy-types.ts";
+const pos=/(支持|可用|成功|通过|compatible|accepted)/i,neg=/(不支持|不可用|失败|拒绝|blocked|declined)/i;
+export function classifyKnowledge(i:{statement:string;platform?:string;useCase?:string},e:Array<{id:string;statement:string;platform_or_merchant?:string;use_case?:string}>){const n=(v="")=>v.trim().toLowerCase().replace(/\s+/g,"");const d=e.find(x=>n(x.statement)===n(i.statement)&&n(x.platform_or_merchant)===n(i.platform)&&n(x.use_case)===n(i.useCase));if(d)return{kind:"duplicate",relatedId:d.id};const p=(v:string)=>neg.test(v)?-1:pos.test(v)?1:0,c=e.find(x=>n(x.platform_or_merchant)===n(i.platform)&&n(x.use_case)===n(i.useCase)&&p(x.statement)*p(i.statement)===-1);return c?{kind:"conflict",relatedId:c.id}:{kind:"new",relatedId:null}}
+export function evaluateEvidence(items:EvidenceInput[],days=365){const s=items.filter(x=>x.direction==="supports"||x.direction==="partially_supports"),c=items.filter(x=>x.direction==="contradicts"),stale=items.length>0&&items.every(x=>x.retrievedAt&&Date.now()-new Date(x.retrievedAt).getTime()>days*86400000);if(s.length&&c.length)return{status:"conflicting",confidence:40};if(stale)return{status:"outdated",confidence:35};if(s.some(x=>x.grade==="A"))return{status:"verified",confidence:95};const b=new Set(s.filter(x=>x.grade==="B").map(x=>x.source));if(b.size>=2)return{status:"verified",confidence:88};if(b.size===1)return{status:"likely",confidence:75};if(s.some(x=>x.grade==="C"))return{status:"likely",confidence:58};return{status:"unverified",confidence:s.length?30:20}}
+export function buildCardReport(data:Record<string,unknown>){return{generated_at:new Date().toISOString(),purpose:"合法的支付兼容性研究与内部资料管理",...data,compliance_notice:"报告中的来源支持不代表具体 BIN 必然可用；不得用于规避 KYC、AML、3DS、地区限制或商户风控。"}}

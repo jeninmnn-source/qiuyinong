@@ -1,0 +1,11 @@
+export type SourceGrade = "A" | "B" | "C" | "D";
+export type VerificationStatus = "verified" | "likely" | "unverified" | "conflicting" | "outdated" | "unknown" | "manual_review";
+export type CardField = "payment_network" | "issuer_name" | "issuer_country" | "issuer_country_code" | "card_type" | "funding_type" | "commercial_or_consumer" | "prepaid_status" | "virtual_card_status" | "product_name" | "issuing_program" | "issuer_website";
+export const CARD_FIELDS: CardField[] = ["payment_network","issuer_name","issuer_country","issuer_country_code","card_type","funding_type","commercial_or_consumer","prepaid_status","virtual_card_status","product_name","issuing_program","issuer_website"];
+export type ParsedCard = { originalInput:string; internalCardCode:string; rawCardHeader:string; bin6:string|null; iin8:string|null; internalPrefix:string|null; requiresManualReview:boolean };
+export type SourceDescriptor = { name:string; url:string; type:string; grade:SourceGrade; retrievedAt:string };
+export type ProviderRecord = { providerId:string; queriedBin:string; queryLength:6|8; source:SourceDescriptor; fields:Partial<Record<CardField,string|null>>; rawSummary:string; confidence:number };
+export type FieldEvidence = { field:CardField; value:string; source:SourceDescriptor; queriedBin:string; queryLength:6|8; rawSummary:string; confidence:number };
+export type FieldResolution = { field:CardField; value:string; confidence:number; status:VerificationStatus; evidence:FieldEvidence[]; conflicts:Array<{value:string;sources:string[]}>; reason:string };
+export type SearchEvidence = { claim:string; sourceName:string; sourceUrl:string; sourceType:string; sourceGrade:SourceGrade; summary:string; retrievedAt:string; status:VerificationStatus };
+export type HandyWebCapture = { bin:string; capturedAt:string; pageUrl?:string; scheme?:string|null; type?:string|null; tier?:string|null; issuer?:string|null; country?:string|null; countryCode?:string|null; luhn?:string|boolean|null; otherAttributes?:Record<string,string|number|boolean|null>; translations?:Partial<Record<"scheme"|"type"|"tier"|"issuer"|"country"|"countryCode",string>> };
