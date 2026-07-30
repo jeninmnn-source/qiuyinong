@@ -34,7 +34,7 @@ test("generic use_case does not create advertising classification",()=>{const it
 
 test("恢复六张有使用资料的 VCC 并保留未分配占位项删除状态",async()=>{const sql=await readFile(new URL("../drizzle/0008_restore_vcc_profiles.sql",import.meta.url),"utf8");for(const id of ["card-c17","card-c18","card-c19","card-e0w00009","card-e0w08","card-ew09"])assert.match(sql,new RegExp(id));assert.match(sql,/status = 'active'/);assert.match(sql,/"count":6/)});
 
-test("公开快照包含 35 张卡片和 107 条知识",async()=>{const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8"));assert.equal(snapshot.cards.length,35);assert.equal(snapshot.knowledge.length,107)});
+test("公开快照包含 52 张卡片和 124 条知识",async()=>{const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8"));assert.equal(snapshot.cards.length,52);assert.equal(snapshot.knowledge.length,124)});
 
 test("G 系列新增卡片保留 HandyAPI 溯源、Claude 场景与合规联系",async()=>{
   const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {
@@ -49,5 +49,48 @@ test("G 系列新增卡片保留 HandyAPI 溯源、Claude 场景与合规联系"
 });
 
 test("新增 HandyAPI 英文字段按英文/中文展示",()=>{assert.equal(bilingualValue("product_name","TRADITIONAL"),"TRADITIONAL/传统级");assert.equal(bilingualValue("product_name","BUSINESS"),"BUSINESS/商务级");assert.equal(bilingualValue("issuer_name","THE NATIONAL BANK OF INDIANAPOLIS"),"THE NATIONAL BANK OF INDIANAPOLIS/印第安纳波利斯国家银行");assert.equal(bilingualValue("issuer_name","COLUMN N.A."),"COLUMN N.A./Column N.A. 银行")});
+
+test("P 系列新增卡片保留短卡头、HandyAPI 证据、冲突和合规联系",async()=>{
+  const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {
+    cards:Array<{id:string;internal_card_code:string;raw_card_header:string;bin_6:string|null;iin_8:string|null;description:string}>;
+    research:Array<{card_profile_id:string;queried_bin:string;payment_network:string|null;product_name:string|null;issuer_name:string|null;issuer_country:string|null;source_name:string;source_type:string;verification_status:string}>;
+    knowledge:Array<{card_profile_id:string;limitations:string}>;
+    fieldValues:Array<{card_profile_id:string;field_name:string;verification_status:string;source_count:number}>;
+    fieldEvidence:Array<{card_profile_id:string;field_name:string}>;
+  };
+  const expected=[
+    ["card-p38-4938","P38","4938"],["card-p17","P17","4917"],["card-p66","P66","4866"],
+    ["card-p38-4288","P38","4288"],["card-p29","P29","5329"],["card-p57","P57","5157"],
+    ["card-p34","P34","2234"],["card-p24","P24","5324"],["card-p62","P62","5362"],
+    ["card-p46","P46","4746"],["card-p87","P87","6587"],["card-p67","P67","5367"],
+    ["card-p20","P20","5450"],["card-p27","P27","53787827"],["card-p64","P64","6264"],
+    ["card-p22","P22","53787222"],["card-p13","P13","4413"]
+  ];
+  for(const[id,code,header]of expected){
+    const card=snapshot.cards.find(item=>item.id===id);assert.ok(card,`${id} 缺失`);assert.equal(card.internal_card_code,code);assert.equal(card.raw_card_header,header);assert.match(card.description,/VX：W_iamC/);
+    const knowledge=snapshot.knowledge.find(item=>item.card_profile_id===id);assert.ok(knowledge,`${id} 使用场景缺失`);
+    if(header.length===4){assert.equal(card.bin_6,null);assert.equal(card.iin_8,null);const internal=snapshot.research.find(item=>item.card_profile_id===id);assert.equal(internal?.source_type,"user_supplied_internal_image");assert.equal(internal?.verification_status,"manual_review");}
+  }
+  assert.equal(snapshot.cards.filter(item=>item.internal_card_code==="P38").length,2);
+  const p27=snapshot.research.find(item=>item.card_profile_id==="card-p27");assert.equal(p27?.queried_bin,"53787827");assert.equal(p27?.payment_network,"MASTERCARD/万事达");assert.equal(p27?.product_name,"PLATINUM/白金卡");assert.equal(p27?.issuer_name,"The Saudi National Bank/沙特国家银行");assert.equal(p27?.issuer_country,"Saudi Arabia/沙特阿拉伯");assert.equal(p27?.source_name,"HandyAPI BIN List");assert.equal(p27?.verification_status,"conflicting");
+  const p22=snapshot.research.find(item=>item.card_profile_id==="card-p22");assert.equal(p22?.queried_bin,"53787222");assert.equal(p22?.product_name,"MASTERCARD WORLD ELITE/万事达世界精英卡");assert.equal(p22?.issuer_name,"Interaudi Bank/中文名称未提供");assert.equal(p22?.issuer_country,"United States/美国");assert.equal(p22?.verification_status,"conflicting");
+  for(const id of ["card-p27","card-p22"]){const country=snapshot.fieldValues.find(item=>item.card_profile_id===id&&item.field_name==="issuer_country");assert.equal(country?.verification_status,"conflicting");assert.equal(country?.source_count,2);assert.equal(snapshot.fieldEvidence.filter(item=>item.card_profile_id===id&&item.field_name==="issuer_country").length,2);}
+  assert.match((snapshot.knowledge.find(item=>item.card_profile_id==="card-p66")?.limitations??""),/非美地区交易有跨境交易手续费，费率未提供/);
+  assert.match((snapshot.knowledge.find(item=>item.card_profile_id==="card-p27")?.limitations??""),/无法确认是否为无跨境手续费/);
+});
+
+test("P 系列场景可按投流、Meta、OTA、物流和线下消费归类",()=>{
+  assert.equal(usageCategory({platform_or_merchant:"Meta 广告",statement:"广告投流"}),"广告投放");
+  assert.equal(usageCategory({platform_or_merchant:"OTA",statement:"OTA 与采购"}),"线上采购");
+  assert.equal(usageCategory({platform_or_merchant:"线下消费与留学",statement:"线下消费和留学"}),"支付与数字钱包");
+  assert.ok(deriveCardUsageTags("P64",[{platform_or_merchant:"Meta 广告",statement:"Meta 备用"}]).includes("广告"));
+  assert.ok(deriveCardUsageTags("P13",[{platform_or_merchant:"OTA",statement:"仅用于 OTA"}]).includes("电商"));
+});
+
+test("P 系列 HandyAPI 新字段按英文/中文展示",()=>{
+  assert.equal(bilingualValue("product_name","MASTERCARD WORLD ELITE"),"MASTERCARD WORLD ELITE/万事达世界精英卡");
+  assert.equal(bilingualValue("issuer_country","Saudi Arabia"),"Saudi Arabia/沙特阿拉伯");
+  assert.equal(bilingualValue("issuer_name","The Saudi National Bank"),"The Saudi National Bank/沙特国家银行");
+});
 
 test("Cloudflare 公开部署不配置 D1",async()=>{const wrangler=await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8");assert.doesNotMatch(wrangler,/\bd1_databases\b/);assert.doesNotMatch(wrangler,/"binding"\s*:\s*"DB"/)});
