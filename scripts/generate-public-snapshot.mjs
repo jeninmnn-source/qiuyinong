@@ -33,6 +33,9 @@ const data = {
   research: all(
     "SELECT * FROM bin_research_results ORDER BY retrieved_at DESC LIMIT 200",
   ),
+  internalAttributes: all(
+    "SELECT * FROM internal_card_attributes ORDER BY provided_at DESC",
+  ),
   knowledge: all(
     "SELECT knowledge.* FROM internal_card_knowledge knowledge INNER JOIN card_profiles cards ON cards.id = knowledge.card_profile_id WHERE cards.status != 'deleted' ORDER BY knowledge.provided_at DESC LIMIT 200",
   ),

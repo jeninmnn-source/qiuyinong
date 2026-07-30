@@ -50,13 +50,15 @@ test("G 系列新增卡片保留 HandyAPI 溯源、Claude 场景与合规联系"
 
 test("新增 HandyAPI 英文字段按英文/中文展示",()=>{assert.equal(bilingualValue("product_name","TRADITIONAL"),"TRADITIONAL/传统级");assert.equal(bilingualValue("product_name","BUSINESS"),"BUSINESS/商务级");assert.equal(bilingualValue("issuer_name","THE NATIONAL BANK OF INDIANAPOLIS"),"THE NATIONAL BANK OF INDIANAPOLIS/印第安纳波利斯国家银行");assert.equal(bilingualValue("issuer_name","COLUMN N.A."),"COLUMN N.A./Column N.A. 银行")});
 
-test("P 系列新增卡片保留短卡头、HandyAPI 证据、冲突和合规联系",async()=>{
+test("P 系列分离内部短卡头属性、HandyAPI 证据、冲突和合规联系",async()=>{
   const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {
     cards:Array<{id:string;internal_card_code:string;raw_card_header:string;bin_6:string|null;iin_8:string|null;description:string}>;
-    research:Array<{card_profile_id:string;queried_bin:string;payment_network:string|null;product_name:string|null;issuer_name:string|null;issuer_country:string|null;source_name:string;source_type:string;verification_status:string}>;
-    knowledge:Array<{card_profile_id:string;limitations:string}>;
+    research:Array<{card_profile_id:string;queried_bin:string;query_length:number;payment_network:string|null;product_name:string|null;issuer_name:string|null;issuer_country:string|null;source_name:string;source_type:string;source_grade:string;verification_status:string}>;
+    internalAttributes:Array<{card_profile_id:string;raw_prefix:string;payment_network:string|null;issuer_country:string|null;availability_scope:string|null;card_mode:string|null;currencies:string|null;three_ds_status:string|null;cross_border_fee:string|null;source_name:string;source_url:string;source_grade:string;verification_status:string}>;
+    knowledge:Array<{card_profile_id:string;statement:string;country_or_region:string|null;limitations:string}>;
     fieldValues:Array<{card_profile_id:string;field_name:string;verification_status:string;source_count:number}>;
-    fieldEvidence:Array<{card_profile_id:string;field_name:string}>;
+    fieldEvidence:Array<{card_profile_id:string;field_name:string;source_grade:string}>;
+    evidence:Array<{card_profile_id:string;source_grade:string}>;
   };
   const expected=[
     ["card-p38-4938","P38","4938"],["card-p17","P17","4917"],["card-p66","P66","4866"],
@@ -69,14 +71,21 @@ test("P 系列新增卡片保留短卡头、HandyAPI 证据、冲突和合规联
   for(const[id,code,header]of expected){
     const card=snapshot.cards.find(item=>item.id===id);assert.ok(card,`${id} 缺失`);assert.equal(card.internal_card_code,code);assert.equal(card.raw_card_header,header);assert.match(card.description,/VX：W_iamC/);
     const knowledge=snapshot.knowledge.find(item=>item.card_profile_id===id);assert.ok(knowledge,`${id} 使用场景缺失`);
-    if(header.length===4){assert.equal(card.bin_6,null);assert.equal(card.iin_8,null);const internal=snapshot.research.find(item=>item.card_profile_id===id);assert.equal(internal?.source_type,"user_supplied_internal_image");assert.equal(internal?.verification_status,"manual_review");}
+    const internal=snapshot.internalAttributes.find(item=>item.card_profile_id===id);assert.ok(internal,`${id} 内部属性缺失`);assert.equal(internal.raw_prefix,header);assert.equal(internal.source_grade,"D");
+    if(header.length===4){assert.equal(card.bin_6,null);assert.equal(card.iin_8,null);assert.equal(snapshot.research.some(item=>item.card_profile_id===id),false);assert.equal(internal.verification_status,"manual_review");}
   }
   assert.equal(snapshot.cards.filter(item=>item.internal_card_code==="P38").length,2);
-  const p27=snapshot.research.find(item=>item.card_profile_id==="card-p27");assert.equal(p27?.queried_bin,"53787827");assert.equal(p27?.payment_network,"MASTERCARD/万事达");assert.equal(p27?.product_name,"PLATINUM/白金卡");assert.equal(p27?.issuer_name,"The Saudi National Bank/沙特国家银行");assert.equal(p27?.issuer_country,"Saudi Arabia/沙特阿拉伯");assert.equal(p27?.source_name,"HandyAPI BIN List");assert.equal(p27?.verification_status,"conflicting");
-  const p22=snapshot.research.find(item=>item.card_profile_id==="card-p22");assert.equal(p22?.queried_bin,"53787222");assert.equal(p22?.product_name,"MASTERCARD WORLD ELITE/万事达世界精英卡");assert.equal(p22?.issuer_name,"Interaudi Bank/中文名称未提供");assert.equal(p22?.issuer_country,"United States/美国");assert.equal(p22?.verification_status,"conflicting");
-  for(const id of ["card-p27","card-p22"]){const country=snapshot.fieldValues.find(item=>item.card_profile_id===id&&item.field_name==="issuer_country");assert.equal(country?.verification_status,"conflicting");assert.equal(country?.source_count,2);assert.equal(snapshot.fieldEvidence.filter(item=>item.card_profile_id===id&&item.field_name==="issuer_country").length,2);}
-  assert.match((snapshot.knowledge.find(item=>item.card_profile_id==="card-p66")?.limitations??""),/非美地区交易有跨境交易手续费，费率未提供/);
-  assert.match((snapshot.knowledge.find(item=>item.card_profile_id==="card-p27")?.limitations??""),/无法确认是否为无跨境手续费/);
+  assert.equal(snapshot.research.some(item=>item.query_length===4),false);
+  assert.equal(snapshot.internalAttributes.length,17);
+  const p27=snapshot.research.find(item=>item.card_profile_id==="card-p27");assert.equal(p27?.queried_bin,"53787827");assert.equal(p27?.query_length,8);assert.equal(p27?.payment_network,"MASTERCARD/万事达");assert.equal(p27?.product_name,"PLATINUM/白金卡");assert.equal(p27?.issuer_name,"The Saudi National Bank/沙特国家银行");assert.equal(p27?.issuer_country,"Saudi Arabia/沙特阿拉伯");assert.equal(p27?.source_name,"HandyAPI BIN List");assert.equal(p27?.source_grade,"C");assert.equal(p27?.verification_status,"likely");
+  const p22=snapshot.research.find(item=>item.card_profile_id==="card-p22");assert.equal(p22?.queried_bin,"53787222");assert.equal(p22?.query_length,8);assert.equal(p22?.product_name,"MASTERCARD WORLD ELITE/万事达世界精英卡");assert.equal(p22?.issuer_name,"Interaudi Bank/中文名称未提供");assert.equal(p22?.issuer_country,"United States/美国");assert.equal(p22?.verification_status,"likely");
+  for(const id of ["card-p27","card-p22"]){const country=snapshot.fieldValues.find(item=>item.card_profile_id===id&&item.field_name==="issuer_country");assert.equal(country?.verification_status,"conflicting");assert.equal(country?.source_count,2);assert.equal(snapshot.fieldEvidence.filter(item=>item.card_profile_id===id&&item.field_name==="issuer_country").length,2);assert.equal(snapshot.internalAttributes.find(item=>item.card_profile_id===id)?.verification_status,"conflicting");}
+  const p87=snapshot.internalAttributes.find(item=>item.card_profile_id==="card-p87");assert.equal(p87?.issuer_country,"United Kingdom/英国");assert.match(p87?.source_name??"",/用户明确确认/);assert.match(snapshot.knowledge.find(item=>item.card_profile_id==="card-p87")?.country_or_region??"",/United Kingdom\/英国/);
+  assert.equal(snapshot.internalAttributes.find(item=>item.card_profile_id==="card-p29")?.card_mode,"常规卡");
+  for(const item of snapshot.internalAttributes.filter(item=>item.card_profile_id!=="card-p29"))assert.match(item.card_mode??"",/共享卡/);
+  assert.match(snapshot.internalAttributes.find(item=>item.card_profile_id==="card-p66")?.cross_border_fee??"",/非美地区交易有跨境交易手续费，费率未提供/);
+  assert.match(snapshot.internalAttributes.find(item=>item.card_profile_id==="card-p27")?.cross_border_fee??"",/无法确认/);
+  const validGrades=new Set(["A","B","C","D"]);for(const item of [...snapshot.research,...snapshot.internalAttributes,...snapshot.fieldEvidence,...snapshot.evidence])assert.ok(validGrades.has(item.source_grade),`无效证据等级：${item.source_grade}`);
 });
 
 test("P 系列场景可按投流、Meta、OTA、物流和线下消费归类",()=>{
