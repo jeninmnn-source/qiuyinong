@@ -34,6 +34,20 @@ test("generic use_case does not create advertising classification",()=>{const it
 
 test("恢复六张有使用资料的 VCC 并保留未分配占位项删除状态",async()=>{const sql=await readFile(new URL("../drizzle/0008_restore_vcc_profiles.sql",import.meta.url),"utf8");for(const id of ["card-c17","card-c18","card-c19","card-e0w00009","card-e0w08","card-ew09"])assert.match(sql,new RegExp(id));assert.match(sql,/status = 'active'/);assert.match(sql,/"count":6/)});
 
-test("公开快照包含 27 张卡片和 99 条知识",async()=>{const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8"));assert.equal(snapshot.cards.length,27);assert.equal(snapshot.knowledge.length,99)});
+test("公开快照包含 35 张卡片和 107 条知识",async()=>{const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8"));assert.equal(snapshot.cards.length,35);assert.equal(snapshot.knowledge.length,107)});
+
+test("G 系列新增卡片保留 HandyAPI 溯源、Claude 场景与合规联系",async()=>{
+  const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {
+    cards:Array<Record<string,string>>;research:Array<Record<string,string>>;knowledge:Array<Record<string,string>>;
+  };
+  const expected=[["G00","47210700"],["G06","40041606"],["G41","40041641"],["G77","43612077"],["G78","43612078"],["G79","43612079"],["G80","43612080"],["G81","43612081"]];
+  for(const[code,iin]of expected){
+    const card=snapshot.cards.find(item=>item.internal_card_code===code);assert.ok(card,`${code} 缺失`);assert.equal(card.iin_8,iin);assert.match(card.description,/VX：W_iamC/);
+    const research=snapshot.research.find(item=>item.card_profile_id===card.id);assert.ok(research,`${code} HandyAPI 记录缺失`);assert.equal(research.source_name,"HandyAPI BIN List");assert.equal(research.verification_status,"likely");assert.equal(research.payment_network,"VISA/维萨");assert.equal(research.card_type,"CREDIT/信用卡");assert.equal(research.issuer_country,"United States/美国");
+    const claude=snapshot.knowledge.find(item=>item.card_profile_id===card.id&&item.platform_or_merchant==="Claude");assert.ok(claude,`${code} Claude 场景缺失`);assert.equal(claude.use_case,"AI 订阅");
+  }
+});
+
+test("新增 HandyAPI 英文字段按英文/中文展示",()=>{assert.equal(bilingualValue("product_name","TRADITIONAL"),"TRADITIONAL/传统级");assert.equal(bilingualValue("product_name","BUSINESS"),"BUSINESS/商务级");assert.equal(bilingualValue("issuer_name","THE NATIONAL BANK OF INDIANAPOLIS"),"THE NATIONAL BANK OF INDIANAPOLIS/印第安纳波利斯国家银行");assert.equal(bilingualValue("issuer_name","COLUMN N.A."),"COLUMN N.A./Column N.A. 银行")});
 
 test("Cloudflare 公开部署不配置 D1",async()=>{const wrangler=await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8");assert.doesNotMatch(wrangler,/\bd1_databases\b/);assert.doesNotMatch(wrangler,/"binding"\s*:\s*"DB"/)});
