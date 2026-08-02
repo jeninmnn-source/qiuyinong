@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { compareCardProfiles } from "../lib/card-sort.ts";
+import { compareCardProfiles, compareScenarioCardCodes } from "../lib/card-sort.ts";
 import { cardCountryGroup, cardMatchesQuery, countryGroupDefinitions, researchCountry } from "../lib/card-search.ts";
 import { deriveCardUsageTags, usageCategory } from "../lib/usage-category.ts";
 import { assertNoSensitivePaymentData, buildCardReport, classifyKnowledge, evaluateEvidence, normalizeHandyWebCapture, bilingualValue, parseCardInput, resolveFields, sanitizeExternalPayload, type ProviderRecord } from "../lib/core.ts";
@@ -104,3 +104,5 @@ test("P 系列 HandyAPI 新字段按英文/中文展示",()=>{
 });
 
 test("Cloudflare 公开部署不配置 D1",async()=>{const wrangler=await readFile(new URL("../wrangler.jsonc",import.meta.url),"utf8");assert.doesNotMatch(wrangler,/\bd1_databases\b/);assert.doesNotMatch(wrangler,/"binding"\s*:\s*"DB"/)});
+
+test("scenario card series order",()=>{const codes=["P38","G80","S02","E39","C21","E01","P17","G06"].sort(compareScenarioCardCodes);assert.deepEqual(codes,["E01","E39","S02","G06","G80","P17","P38","C21"])});
