@@ -52,7 +52,7 @@ test("新增 HandyAPI 英文字段按英文/中文展示",()=>{assert.equal(bili
 
 test("P 系列分离内部短卡头属性、HandyAPI 证据、冲突和合规联系",async()=>{
   const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {
-    cards:Array<{id:string;internal_card_code:string;raw_card_header:string;bin_6:string|null;iin_8:string|null;description:string}>;
+    cards:Array<{id:string;internal_card_code:string;display_name:string;raw_card_header:string;bin_6:string|null;iin_8:string|null;description:string}>;
     research:Array<{card_profile_id:string;queried_bin:string;query_length:number;payment_network:string|null;product_name:string|null;issuer_name:string|null;issuer_country:string|null;source_name:string;source_type:string;source_grade:string;verification_status:string}>;
     internalAttributes:Array<{card_profile_id:string;raw_prefix:string;payment_network:string|null;issuer_country:string|null;availability_scope:string|null;card_mode:string|null;currencies:string|null;three_ds_status:string|null;cross_border_fee:string|null;source_name:string;source_url:string;source_grade:string;verification_status:string}>;
     knowledge:Array<{card_profile_id:string;statement:string;country_or_region:string|null;limitations:string}>;
@@ -75,6 +75,7 @@ test("P 系列分离内部短卡头属性、HandyAPI 证据、冲突和合规联
     if(header.length===4){assert.equal(card.bin_6,null);assert.equal(card.iin_8,null);assert.equal(snapshot.research.some(item=>item.card_profile_id===id),false);assert.equal(internal.verification_status,"manual_review");}
   }
   assert.equal(snapshot.cards.filter(item=>item.internal_card_code==="P38").length,2);
+  assert.deepEqual(snapshot.cards.filter(item=>item.internal_card_code==="P38").map(item=>item.display_name),["P38","P38"]);
   assert.equal(snapshot.research.some(item=>item.query_length===4),false);
   assert.equal(snapshot.internalAttributes.length,17);
   const p27=snapshot.research.find(item=>item.card_profile_id==="card-p27");assert.equal(p27?.queried_bin,"53787827");assert.equal(p27?.query_length,8);assert.equal(p27?.payment_network,"MASTERCARD/万事达");assert.equal(p27?.product_name,"PLATINUM/白金卡");assert.equal(p27?.issuer_name,"The Saudi National Bank/沙特国家银行");assert.equal(p27?.issuer_country,"Saudi Arabia/沙特阿拉伯");assert.equal(p27?.source_name,"HandyAPI BIN List");assert.equal(p27?.source_grade,"C");assert.equal(p27?.verification_status,"likely");
