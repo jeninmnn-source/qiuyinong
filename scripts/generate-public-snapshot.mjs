@@ -26,7 +26,7 @@ for (const file of migrationFiles) {
 
 const all = (sql) => database.prepare(sql).all();
 const data = {
-  session: { email: "public@anonymous", role: "viewer" },
+  session: { email: "秋天@anonymous", role: "viewer" },
   cards: all(
     "SELECT * FROM card_profiles WHERE status != 'deleted' ORDER BY updated_at DESC",
   ),
