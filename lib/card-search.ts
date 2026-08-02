@@ -26,12 +26,12 @@ export function cardMatchesQuery(card:SearchableCard,research:SearchableResearch
 
 export function researchCountry(research:SearchableResearch|undefined){return research?.issuer_country?.trim()||"未提供/未分类"}
 export const countryGroupDefinitions=[
-  {key:"us",label:"美卡"},
+  {key:"us",label:"美国卡"},
   {key:"uk",label:"英国卡"},
   {key:"hk",label:"香港卡"},
   {key:"sg",label:"新加坡卡"},
-  {key:"ca",label:"加拿大卡"},
+
   {key:"other",label:"其他国家或地区"}
 ] as const;
 
-export function cardCountryGroup(research:SearchableResearch|undefined){const value=normalize(research?.issuer_country);if(value.includes("unitedstates")||value.includes("美国"))return"us";if(value.includes("unitedkingdom")||value.includes("英国"))return"uk";if(value.includes("hongkong")||value.includes("中国香港")||value.includes("香港"))return"hk";if(value.includes("singapore")||value.includes("新加坡"))return"sg";if(value.includes("canada")||value.includes("加拿大"))return"ca";return"other"}
+export function cardCountryGroup(research:SearchableResearch|undefined){const value=normalize(research?.issuer_country);if(value.includes("unitedstates")||value.includes("美国"))return"us";if(value.includes("unitedkingdom")||value.includes("英国"))return"uk";if(value.includes("hongkong")||value.includes("中国香港")||value.includes("香港"))return"hk";if(value.includes("singapore")||value.includes("新加坡"))return"sg";if(value.includes("canada")||value.includes("加拿大"))return"other";return"other"}
