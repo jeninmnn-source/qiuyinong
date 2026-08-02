@@ -48,3 +48,8 @@ main{background:transparent;padding:31px 38px 22px}header{align-items:flex-end;b
 @media(max-width:1280px){.app-shell{grid-template-columns:240px minmax(0,1fr)}.brand:after{display:none}.brand{padding-right:5px}}
 @media(max-width:900px){main{padding:22px 18px}.mobile-view-switch{background:#dfd8ca;border-radius:2px}.mobile-view-switch button,.mobile-controls>select{border-radius:2px}header{align-items:flex-start}h1{font-size:30px}.header-contact{border-left:3px solid var(--blue)}}
 @media(max-width:620px){main{padding:16px 10px}header:after{display:none}.metrics article,.panel,.filter-toolbar{box-shadow:2px 2px 0 #ddd5c7}.scenario-grid{padding:14px}.scenario-library-head{padding:20px}.header-contact{margin-top:14px}}
+
+/* Simplified card filters */
+.filter-toolbar{grid-template-columns:repeat(3,minmax(180px,1fr)) auto}
+@media(max-width:1280px){.filter-toolbar{grid-template-columns:repeat(2,minmax(180px,1fr)) auto}}
+@media(max-width:620px){.filter-toolbar{grid-template-columns:1fr}}
