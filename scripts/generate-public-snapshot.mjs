@@ -71,9 +71,9 @@ if (!data.cards.some((card) => card.internal_card_code === "E39")) {
 if (data.cards.some((card) => card.internal_card_code === "UNASSIGNED")) {
   throw new Error("The UNASSIGNED placeholder must not be published");
 }
-if (data.knowledge.length !== 125) {
+if (data.knowledge.length !== 127) {
   throw new Error(
-    `Expected 125 public knowledge records, received ${data.knowledge.length}`,
+    `Expected 127 public knowledge records, received ${data.knowledge.length}`,
   );
 }
 
