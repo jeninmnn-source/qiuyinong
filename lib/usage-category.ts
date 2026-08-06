@@ -1,6 +1,7 @@
 export type UsageKnowledge={platform_or_merchant?:string|null;statement?:string|null;use_case?:string|null};
 
 const categories:[string,RegExp][]=[
+  ["Tkone",/tkone/i],
   ["广告投放",/广告|投流|ads?|cpc|facebook|meta|google\s*ads?|tiktok\s*ads?|tk广告|lazada|shopee|沃尔玛广告/i],
   ["物流配送",/物流|fedex|ups|usps|shipping|尾程/i],
   ["线上采购",/采购|ota|aliexpress|速卖通|amazon|亚马逊|alibaba|阿里巴巴|temu|shein|tixcraft|zozotown|kobo/i],
