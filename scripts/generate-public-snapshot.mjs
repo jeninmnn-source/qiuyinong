@@ -62,8 +62,8 @@ const data = {
   ),
 };
 
-if (data.cards.length !== 52) {
-  throw new Error(`Expected 52 public cards, received ${data.cards.length}`);
+if (data.cards.length !== 53) {
+  throw new Error(`Expected 53 public cards, received ${data.cards.length}`);
 }
 if (!data.cards.some((card) => card.internal_card_code === "E39")) {
   throw new Error("The E39 profile is missing from the public snapshot");
@@ -71,9 +71,9 @@ if (!data.cards.some((card) => card.internal_card_code === "E39")) {
 if (data.cards.some((card) => card.internal_card_code === "UNASSIGNED")) {
   throw new Error("The UNASSIGNED placeholder must not be published");
 }
-if (data.knowledge.length !== 124) {
+if (data.knowledge.length !== 125) {
   throw new Error(
-    `Expected 124 public knowledge records, received ${data.knowledge.length}`,
+    `Expected 125 public knowledge records, received ${data.knowledge.length}`,
   );
 }
 

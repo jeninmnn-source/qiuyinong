@@ -34,7 +34,7 @@ test("generic use_case does not create advertising classification",()=>{const it
 
 test("恢复六张有使用资料的 VCC 并保留未分配占位项删除状态",async()=>{const sql=await readFile(new URL("../drizzle/0008_restore_vcc_profiles.sql",import.meta.url),"utf8");for(const id of ["card-c17","card-c18","card-c19","card-e0w00009","card-e0w08","card-ew09"])assert.match(sql,new RegExp(id));assert.match(sql,/status = 'active'/);assert.match(sql,/"count":6/)});
 
-test("公开快照包含 52 张卡片和 124 条知识",async()=>{const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8"));assert.equal(snapshot.cards.length,52);assert.equal(snapshot.knowledge.length,124)});
+test("公开快照包含 53 张卡片和 125 条知识",async()=>{const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {cards:Array<Record<string,string>>;research:Array<Record<string,string>>;knowledge:Array<Record<string,string>>};assert.equal(snapshot.cards.length,53);assert.equal(snapshot.knowledge.length,125);const card=snapshot.cards.find(item=>item.internal_card_code==="S0000001");assert.ok(card);assert.equal(card.iin_8,"53317138");const research=snapshot.research.find(item=>item.card_profile_id===card.id);assert.ok(research);assert.equal(research.payment_network,"MASTERCARD/万事达");assert.equal(research.issuer_country,"Singapore/新加坡");assert.equal(research.issuer_name,"SUNRATE PTE LTD/寻汇有限公司");assert.equal(snapshot.knowledge.some(item=>item.card_profile_id===card.id&&item.platform_or_merchant==="Tkone"),true)});
 
 test("G 系列新增卡片保留 HandyAPI 溯源、Claude 场景与合规联系",async()=>{
   const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {
