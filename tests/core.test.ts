@@ -36,13 +36,30 @@ test("恢复六张有使用资料的 VCC 并保留未分配占位项删除状态
 
 test("公开快照包含 53 张卡片和 127 条知识",async()=>{const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {cards:Array<Record<string,string>>;research:Array<Record<string,string>>;knowledge:Array<Record<string,string>>};assert.equal(snapshot.cards.length,53);assert.equal(snapshot.knowledge.length,127);const card=snapshot.cards.find(item=>item.internal_card_code==="S0000001");assert.ok(card);assert.equal(card.iin_8,"53317138");const research=snapshot.research.find(item=>item.card_profile_id===card.id);assert.ok(research);assert.equal(research.payment_network,"MASTERCARD/万事达");assert.equal(research.issuer_country,"Singapore/新加坡");assert.equal(research.issuer_name,"SUNRATE PTE LTD/寻汇有限公司");for(const code of ["S0000001","E00","E01"]){const profile=snapshot.cards.find(item=>item.internal_card_code===code);assert.ok(profile);assert.equal(snapshot.knowledge.some(item=>item.card_profile_id===profile.id&&item.platform_or_merchant==="Tkone"),true)}});
 
+test("公开卡片的合规联系仅更新 G、P 系列和 S0000001，并保留唯一审计记录", async () => {
+  const snapshot = JSON.parse(await readFile(new URL("../public/bootstrap.json", import.meta.url), "utf8")) as {
+    cards: { id: string; internal_card_code: string; description: string }[];
+    history: { id: string }[];
+  };
+  assert.equal(snapshot.cards.length, 53);
+  for (const card of snapshot.cards) {
+    assert.doesNotMatch(card.description, /W_iamC/, card.id);
+  }
+  // The G/P tests below cover the other 25 migrated IDs. G09 never carried the old contact.
+  const tkone = snapshot.cards.find(card => card.internal_card_code === "S0000001");
+  assert.ok(tkone);
+  assert.match(tkone.description, /微信：qiutianchuhai/);
+  assert.equal(snapshot.cards.filter(card => card.description.includes("微信：qiutianchuhai")).length, 26);
+  assert.equal(snapshot.history.filter(row => row.id === "history-brand-contact-20261227").length, 1);
+});
+
 test("G 系列新增卡片保留 HandyAPI 溯源、Claude 场景与合规联系",async()=>{
   const snapshot=JSON.parse(await readFile(new URL("../public/bootstrap.json",import.meta.url),"utf8")) as {
     cards:Array<Record<string,string>>;research:Array<Record<string,string>>;knowledge:Array<Record<string,string>>;
   };
   const expected=[["G00","47210700"],["G06","40041606"],["G41","40041641"],["G77","43612077"],["G78","43612078"],["G79","43612079"],["G80","43612080"],["G81","43612081"]];
   for(const[code,iin]of expected){
-    const card=snapshot.cards.find(item=>item.internal_card_code===code);assert.ok(card,`${code} 缺失`);assert.equal(card.iin_8,iin);assert.match(card.description,/VX：W_iamC/);
+    const card=snapshot.cards.find(item=>item.internal_card_code===code);assert.ok(card,`${code} 缺失`);assert.equal(card.iin_8,iin);assert.match(card.description,/微信：qiutianchuhai/);
     const research=snapshot.research.find(item=>item.card_profile_id===card.id);assert.ok(research,`${code} HandyAPI 记录缺失`);assert.equal(research.source_name,"HandyAPI BIN List");assert.equal(research.verification_status,"likely");assert.equal(research.payment_network,"VISA/维萨");assert.equal(research.card_type,"CREDIT/信用卡");assert.equal(research.issuer_country,"United States/美国");
     const claude=snapshot.knowledge.find(item=>item.card_profile_id===card.id&&item.platform_or_merchant==="Claude");assert.ok(claude,`${code} Claude 场景缺失`);assert.equal(claude.use_case,"AI 订阅");
   }
@@ -69,7 +86,7 @@ test("P 系列分离内部短卡头属性、HandyAPI 证据、冲突和合规联
     ["card-p22","P22","53787222"],["card-p13","P13","4413"]
   ];
   for(const[id,code,header]of expected){
-    const card=snapshot.cards.find(item=>item.id===id);assert.ok(card,`${id} 缺失`);assert.equal(card.internal_card_code,code);assert.equal(card.raw_card_header,header);assert.match(card.description,/VX：W_iamC/);
+    const card=snapshot.cards.find(item=>item.id===id);assert.ok(card,`${id} 缺失`);assert.equal(card.internal_card_code,code);assert.equal(card.raw_card_header,header);assert.match(card.description,/微信：qiutianchuhai/);
     const knowledge=snapshot.knowledge.find(item=>item.card_profile_id===id);assert.ok(knowledge,`${id} 使用场景缺失`);
     const internal=snapshot.internalAttributes.find(item=>item.card_profile_id===id);assert.ok(internal,`${id} 内部属性缺失`);assert.equal(internal.raw_prefix,header);assert.equal(internal.source_grade,"D");
     if(header.length===4){assert.equal(card.bin_6,null);assert.equal(card.iin_8,null);assert.equal(snapshot.research.some(item=>item.card_profile_id===id),false);assert.equal(internal.verification_status,"manual_review");}
