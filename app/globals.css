@@ -727,6 +727,76 @@ select { appearance: none; padding-right: 32px; text-overflow: ellipsis; }
 .specimen-bottom .visa { height: 15px; filter: brightness(0) invert(1); }
 .specimen-bottom .mastercard { height: 23px; }
 
+/* Fee disclosure stays compact on narrow card panels. */
+.fee-section {
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-rail);
+  --fee-inset: 24px;
+}
+.fee-section details { scroll-margin-top: 16px; }
+.fee-section summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px var(--fee-inset);
+  min-height: 52px;
+  background: var(--accent-sapphire-soft);
+  border-left: 3px solid var(--accent-sapphire);
+  list-style: none;
+  cursor: pointer;
+}
+.fee-section summary::-webkit-details-marker { display: none; }
+.fee-section summary:hover .fee-action { text-decoration: underline; }
+.fee-section summary:focus-visible { outline: 2px solid var(--accent-sapphire); outline-offset: -3px; }
+.fee-title, .fee-action, .fee-condition { display: flex; align-items: center; gap: 8px; }
+.fee-title { font-size: 1rem; font-weight: 650; flex-wrap: wrap; }
+.fee-title span {
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  padding: 1px 8px;
+  font: 500 .8125rem/1.6 var(--font-sans);
+  color: var(--accent-sapphire-deep);
+}
+.fee-action { color: var(--accent-sapphire-deep); font-weight: 600; gap: 4px; }
+.fee-status, .fee-list dd { color: var(--ink-muted); font-size: .875rem; }
+.fee-close, .fee-section details[open] .fee-open { display: none; }
+.fee-section details[open] .fee-close { display: inline; }
+.fee-section details[open] .fee-action svg { transform: rotate(180deg); }
+.fee-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  column-gap: 32px;
+  margin: 0;
+  padding: 0 var(--fee-inset) 10px;
+  background: var(--bg-surface);
+}
+.fee-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  border-top: 1px solid var(--border-hairline);
+  padding-block: 11px;
+}
+.fee-list dt { font-size: .875rem; font-weight: 550; }
+.fee-list dd { margin: 0; }
+.fee-condition {
+  align-items: flex-start;
+  margin: 0 var(--fee-inset) 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.fee-condition svg { margin-top: 3px; }
+@container detail (max-width: 470px) {
+  .fee-section { --fee-inset: 16px; }
+  .fee-section summary { grid-template-columns: 1fr auto; }
+  .fee-status { grid-row: 2; grid-column: 1 / -1; }
+}
+
 /* Ledger: keep field groups aligned to the width of the detail panel */
 .card-info-title, .section-title {
   display: flex;

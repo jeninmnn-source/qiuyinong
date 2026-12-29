@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { comparisonRows, comparisonScenarios, type CompareItem } from "../lib/comparison";
+import { crossBorderNote, feePlaceholder } from "../lib/card-fees";
 
 export type { CompareItem };
 
@@ -49,7 +50,7 @@ function ComparisonValue({ card, field, shortcut }: {
   if (Array.isArray(value)) {
     return <ScenarioValues names={value} card={card} shortcut={shortcut} />;
   }
-  if (field === "fee" && !value.trim()) return <span className="cmp-missing">待确认</span>;
+  if (field === "fee") return crossBorderNote(value) || <span className="cmp-missing">{feePlaceholder}</span>;
   const compact = field === "country" || field === "network" || field === "type";
   if (compact && /^[a-z ]+\/[\u4e00-\u9fff]+$/i.test(value)) {
     const [english, chinese] = value.split("/");

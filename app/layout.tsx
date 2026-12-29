@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3000";
   const protocol = h.get("x-forwarded-proto") || "https";
   const base = new URL(`${protocol}://${host}`);
-  const title = "秋天出海 · VCC 卡片知识库 · 版本号 33";
+  const title = "秋天出海 · VCC 卡片知识库 · 版本号 34";
   const description = "秋天出海（qiutianchuhai）VCC 卡片资料与合法使用场景分类知识库";
 
   return {

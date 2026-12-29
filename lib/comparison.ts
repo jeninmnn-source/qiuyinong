@@ -1,3 +1,5 @@
+import { crossBorderNote } from "./card-fees.ts";
+
 export type CompareItem = {
   id: string;
   code: string;
@@ -16,7 +18,7 @@ export type CompareItem = {
 
 const fields = [
   ["country", "国家 / 地区"],
-  ["fee", "跨境交易费"],
+  ["fee", "跨境手续费"],
   ["restrictions", "开放主体"],
   ["status", "卡片状态"],
   ["scenarios", "收录场景"],
@@ -42,7 +44,7 @@ function comparable(key: Field, raw: string | string[] | undefined) {
   if (key === "status") return value;
   if (/^(未提供|未收录|未说明|无法确认|待确认|未知)$/.test(value)) return "";
   // Do not suppress known fees whose *rate* is missing or partially listed currencies.
-  if (key === "fee" && /^(图片未说明|图片仅显示.*截断，无法确认)/.test(value)) return "";
+  if (key === "fee") return crossBorderNote(value);
   if (key === "restrictions" && /^仅显示.*图片截断/.test(value)) return "";
   return value;
 }

@@ -8,6 +8,7 @@ import Image from "next/image";
 import { CardComparison, type CompareItem } from "./CardComparison";
 import { useCardShelf } from "./useCardShelf";
 import { profileNotice, profileSummary } from "../lib/profile-summary";
+import { feeLabels, feePlaceholder, crossBorderNote } from "../lib/card-fees";
 import { cardLink, compareLimit, linkedCard, matchesShortcut, shortcuts, toggleCompared, type Shortcut } from "../lib/desk-tools";
 import { compareCardProfiles, compareScenarioCardCodes } from "../lib/card-sort";
 import {
@@ -79,7 +80,7 @@ const statusMap: Record<string, string> = {
   unverified: "未验证", conflicting: "存在冲突", duplicate: "重复", outdated: "可能过期",
 };
 const contact = "qiutianchuhai";
-const version = "版本号 33";
+const version = "版本号 34";
 const regionCodes = { us: "US", uk: "UK", hk: "HK", sg: "SG", other: "GL" };
 const networkOptions = [
   { id: "visa", name: "VISA", label: "VISA/维萨", logo: "/visa-logo.svg" },
@@ -552,6 +553,32 @@ function Specimen({ card, facts, network }: { card: Card; facts?: Facts; network
 type Profile = { card: Card; latest?: Research; internal?: Internal };
 const emptyValues = new Set(["未提供", "尚未确认", "未知", "未查询到"]);
 
+function CardFees({ card, internal }: Pick<Profile, "card" | "internal">) {
+  const note = crossBorderNote(internal?.cross_border_fee);
+  return (
+    <section className="fee-section" aria-label="卡片费用">
+      <details id="fees" open>
+        <summary>
+          <span className="fee-title">费用明细 <span>{card.internal_card_code} · {feeLabels.length} 项</span></span>
+          <span className="fee-status">{feePlaceholder}</span>
+          <span className="fee-action">
+            <span className="fee-open">展开</span><span className="fee-close">收起</span><Icon name="down" />
+          </span>
+        </summary>
+        <dl className="fee-list">
+          {feeLabels.map(label => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{feePlaceholder}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      {note && <p className="fee-condition"><Icon name="info" /><span>跨境手续费说明：{note}</span></p>}
+    </section>
+  );
+}
+
 function CardFacts({ card, latest, internal }: Profile) {
   const [expanded, setExpanded] = useState(false);
   const facts = latest || internal;
@@ -565,7 +592,6 @@ function CardFacts({ card, latest, internal }: Profile) {
     ["卡片类型", latest?.card_type],
     ["账单币种", internal?.currencies],
     ["3DS", internal?.three_ds_status],
-    ["跨境交易费", internal?.cross_border_fee],
     ["发卡机构 / 银行", latest?.issuer_name || "尚未确认", "bilingual"],
     ["8 位 IIN", card.iin_8, "mono"],
     ["6 位 BIN", card.bin_6, "mono"],
@@ -580,7 +606,7 @@ function CardFacts({ card, latest, internal }: Profile) {
     ["合规开卡联系", <CopyButton key="wechat" className="fact-contact" value={contact} label="复制联系方式">微信：{contact}</CopyButton>],
     ["内部用途", card.description, "fact-note"],
   ];
-  const important = new Set(["国家 / 地区", "卡组织", "卡片类型", "跨境交易费", "账单币种", "3DS", "开放主体", "发卡机构 / 银行"]);
+  const important = new Set(["国家 / 地区", "卡组织", "卡片类型", "账单币种", "3DS", "开放主体", "发卡机构 / 银行"]);
   const visibleFields = fields.filter(([label, value]) =>
     important.has(label) || (value && !(typeof value === "string" && emptyValues.has(value))));
   const hiddenCount = fields.length - visibleFields.length;
@@ -596,7 +622,7 @@ function CardFacts({ card, latest, internal }: Profile) {
           return (
             <div className={style} key={label}>
               <span>{label}</span>
-              <b className={empty ? "fact-empty" : undefined}>{value || (label === "跨境交易费" ? "未提供，不代表免费" : "未提供")}</b>
+              <b className={empty ? "fact-empty" : undefined}>{value || "未提供"}</b>
             </div>
           );
         })}
@@ -1035,8 +1061,10 @@ function Desk({ data, load, selected, setSelected, error, setError }: {
           if (scene.trigger) document.querySelector<HTMLElement>(`[data-scenario-id="${CSS.escape(scene.trigger)}"]`)?.focus({preventScroll: true});
           window.scrollTo({top: scene.top, behavior: "instant"});
         } else if (id) {
-          detail.current?.focus({preventScroll: true});
-          detail.current?.scrollIntoView({block: "start", behavior: "instant"});
+          const fees = location.hash === "#fees" ? detail.current?.querySelector<HTMLDetailsElement>("#fees") : null;
+          if (fees) fees.open = true;
+          (fees?.querySelector("summary") ?? detail.current)?.focus({preventScroll: true});
+          (fees ?? detail.current)?.scrollIntoView({block: "start", behavior: "instant"});
         }
       });
     }
@@ -1212,6 +1240,7 @@ function Desk({ data, load, selected, setSelected, error, setError }: {
                       <p>{scenario.statement}</p>
                       <div>限制：{scenario.limitations || "未记录，请先确认适用条件。"}</div>
                     </section>}
+                    <CardFees card={card} internal={catalog.internalByCard.get(card.id)} />
                     <CardFacts card={card} latest={catalog.researchByCard.get(card.id)} internal={catalog.internalByCard.get(card.id)} />
                     <CardScenarios knowledge={notes} notice={notice}
                       findings={data.findings.filter(item => item.card_profile_id === card.id)}
