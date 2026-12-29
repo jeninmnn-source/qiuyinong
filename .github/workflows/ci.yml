@@ -33,11 +33,12 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
-      - name: Test
-        run: pnpm test
-
+      # The SSR test imports dist/server/index.js from this build.
       - name: Build
         run: pnpm build
 
+      - name: Test
+        run: pnpm test
+
       - name: Cloudflare dry run
-        run: pnpm cloudflare:dry-run
+        run: pnpm exec wrangler deploy --dry-run
